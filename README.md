@@ -1,118 +1,52 @@
-# Machine Learning Trading Bot
+# Machine Learning Trading Signals | Historical Backtest
 
-![Decorative image.](Images/14-challenge-image.png)
+Did machine learning improve on simple trading rules in this historical market dataset? I built a Python backtest that compares buy and hold, a moving-average crossover, logistic regression, and a support vector machine. **Buy and hold led the common holdout at 45.29% after modeled costs. Both classifiers stayed in cash.**
 
-Now, it's time to take what you've learned about machine learning and apply it to new situations. For this optional assignment, you'll create an algorithmic trading bot that learns and adapts to new data and evolving markets. Be sure to give it your all -- as the skills you hone will become powerful tools in your FinTech tool belt.
+[Verification script](analysis/verify.py) · [Market data](Starter_Code/Resources/emerging_markets_ohlcv.csv) · [Original notebook](Starter_Code/machine_learning_trading_bot.ipynb) · [Tuned notebook](Starter_Code/tuned_machine_learning_trading_bot.ipynb)
 
-## Background
+## What I built
 
-In this Challenge, you’ll assume the role of a financial advisor at one of the top five financial advisory firms in the world. Your firm constantly competes with the other major firms to manage and automatically trade assets in a highly dynamic environment. In recent years, your firm has heavily profited by using computer algorithms that can buy and sell faster than human traders.
+The original notebooks combined moving-average features with scikit-learn classifiers and explored different training periods and lookback windows. The commented verification script uses pandas, scikit-learn, and Matplotlib to compare four fixed approaches on one chronological holdout.
 
-The speed of these transactions gave your firm a competitive advantage early on. But, people still need to specifically program these systems, which limits their ability to adapt to new data. You’re thus planning to improve the existing algorithmic trading systems and maintain the firm’s competitive advantage in the market. To do so, you’ll enhance the existing trading signals with machine learning algorithms that can adapt to new data.
+## What I found
 
-## What You're Creating
+### Buy and hold led on the common holdout
 
-You’ll combine your new algorithmic trading skills with your existing skills in financial Python programming and machine learning to create an algorithmic trading bot that learns and adapts to new data and evolving markets.
+| Approach | Gross return | Return after modeled costs | Balanced accuracy |
+| --- | ---: | ---: | ---: |
+| Buy and hold | 45.58% | **45.29%** | 50.00% |
+| Moving-average crossover | 42.93% | 38.98% | 50.68% |
+| Logistic regression | 0.00% | 0.00% | 50.00% |
+| Support vector machine | 0.00% | 0.00% | 50.00% |
 
-In a Jupyter notebook, you’ll do the following:
+![Equity after modeled costs on the historical holdout](charts/holdout-equity.svg)
 
-* Implement an algorithmic trading strategy that uses machine learning to automate the trade decisions.
+### Modeled costs reduced the crossover's return by 3.95 percentage points
 
-* Adjust the input parameters to optimise the trading algorithm.
+The simulation charges 0.10% when entering or leaving a position, including a final exit where applicable.
 
-* Train a new machine learning model and compare its performance to that of a baseline model.
+![Gross and net returns on the same holdout](charts/trading-costs.svg)
 
-As part of your GitHub repository’s `README.md` file, you will also create a report that compares the performance of the machine learning models based on the trading predictions that each makes and the resulting cumulative strategy returns.
+### Neither classifier distinguished direction at its default threshold
 
-## Files
+Both models chose cash throughout the holdout. Their 50% balanced accuracy reflects a constant prediction. Balanced accuracy gives equal weight to correct calls for up and non-up observations.
 
-Download the following files to help you get started:
+![Balanced directional accuracy by strategy](charts/direction-accuracy.svg)
 
-[Unit 14 homework files](Starter_Code/Starter_Code.zip)
+## How I verified it
 
-> **Note:** The provided CSV file contains OHLCV data for an MSCI&ndash;based emerging markets ETF that [iShares](https://www.ishares.com/us/products/268704/ishares-currency-hedged-msci-emerging-markets) issued. Investments in emerging markets make up an important aspect of a well-diversified investment portfolio. This is because the included equities have potentially higher long-term returns, even though they carry more risk.
+- Used **2,954 training observations** and **1,267 held-out observations** from October 2018 to January 2021, with a one-row gap at the split. All strategies were evaluated on the same holdout.
+- Used the 4- and 100-observation moving averages available before the modeled execution close. The data is irregularly spaced, so these windows count observations. Feature scaling was fitted on training data.
+- Recomputed long-or-cash returns with the same cost assumptions. Original notebook variants used different lookbacks and training cutoffs. Their saved charts remain available as records of those experiments.
+- This simulation uses one dataset, one holdout, and a fixed transaction cost. It does not model bid–ask spreads, slippage, or trading capacity.
 
-## Instructions
+```bash
+python -m pip install pandas==2.2.3 scikit-learn==1.8.0 matplotlib==3.10.8
+python analysis/verify.py
+```
 
-Use the starter code file to complete the steps that the instructions outline. The steps for this Challenge are divided into the following sections:
+## What action it supports
 
-* Establish a Baseline Performance
+Use the backtest to decide whether a more complex signal merits further study. Compare it with simple baselines across multiple chronological windows, and check how often it trades and how sensitive the results are to execution assumptions.
 
-* Tune the Baseline Trading Algorithm
-
-* Evaluate a New Machine Learning Classifier
-
-* Create an Evaluation Report
-
-### Establish a Baseline Performance
-
-In this section, you’ll run the provided starter code to establish a baseline performance for the trading algorithm. To do so, complete the following steps.
-
-Open the Jupyter notebook. Restart the kernel, run the provided cells that correspond with the first three steps, and then proceed to step four.
-
-1. Import the OHLCV dataset into a Pandas DataFrame.
-
-2. Generate trading signals using short- and long-window SMA values.
-
-3. Split the data into training and testing datasets.
-
-4. Use the `SVC` classifier model from SKLearn's support vector machine (SVM) learning method to fit the training data and make predictions based on the testing data. Review the predictions.
-
-5. Review the classification report associated with the `SVC` model predictions.
-
-6. Create a predictions DataFrame that contains columns for “Predicted” values, “Actual Returns”, and “Strategy Returns”.
-
-7. Create a cumulative return plot that shows the actual returns vs. the strategy returns. Save a PNG image of this plot. This will serve as a baseline against which to compare the effects of tuning the trading algorithm.
-
-8. Write your conclusions about the performance of the baseline trading algorithm in the `README.md` file that’s associated with your GitHub repository. Support your findings by using the PNG image that you saved in the previous step.
-
-### Tune the Baseline Trading Algorithm
-
-In this section, you’ll tune, or adjust, the model’s input features to find the parameters that result in the best trading outcomes. (You’ll choose the best by comparing the cumulative products of the strategy returns.) To do so, complete the following steps:
-
-1. Tune the training algorithm by adjusting the size of the training dataset. To do so, slice your data into different periods. Rerun the notebook with the updated parameters, and record the results in your `README.md` file. Answer the following question: What impact resulted from increasing or decreasing the training window?
-
-    > **Hint** To adjust the size of the training dataset, you can use a different `DateOffset` value&mdash;for example, six months. Be aware that changing the size of the training dataset also affects the size of the testing dataset.
-
-2. Tune the trading algorithm by adjusting the SMA input features. Adjust one or both of the windows for the algorithm. Rerun the notebook with the updated parameters, and record the results in your `README.md` file. Answer the following question: What impact resulted from increasing or decreasing either or both of the SMA windows?
-The basedline was 4 days short window and 100 day long window and 3 month. 
-The adjusted to 50 and 150 days and 10 months.
-The two models before adjusting the besedline SVM model scored 55% accuracy where the Logistic Model scored 52% according to the classifcation report between the two model in basedline period. 
-however, after tunning the windows by increasing and both models have achieved less accuracy 
-
-3. Choose the set of parameters that best improved the trading algorithm returns. Save a PNG image of the cumulative product of the actual returns vs. the strategy returns, and document your conclusion in your `README.md` file.
-!['Actual Returns vs Strategy Returns'](Images/Actual-Returns-vs-Strategy-Returns-BeforeTuning-using-logisticRegressionModel.png)
-
- Both model preformed slighty higher with basedline which was shorter time windows 
-### Evaluate a New Machine Learning Classifier
-
-In this section, you’ll use the original parameters that the starter code provided. But, you’ll apply them to the performance of a second machine learning model. To do so, complete the following steps:
-
-1. Import a new classifier, such as `AdaBoost`, `DecisionTreeClassifier`, or `LogisticRegression`. (For the full list of classifiers, refer to the [Supervised learning page](https://scikit-learn.org/stable/supervised_learning.html) in the scikit-learn documentation.)
-
-2. Using the original training data as the baseline model, fit another model with the new classifier.
-
-3. Backtest the new model to evaluate its performance. Save a PNG image of the cumulative product of the actual returns vs. the strategy returns for this updated trading algorithm, and write your conclusions in your `README.md` file. Answer the following questions: Did this new model perform better or worse than the provided baseline model? Did this new model perform better or worse than your tuned trading algorithm?
-
-### Create an Evaluation Report
-
-!['Actual Returns vs Strategy Returns Tunned using logisticRegressionModel'](Images/Actual-Returns-vs-Strategy-Returns-Tunned-using-logisticRegressionModel.png)
-
-The both models before tunned the besedline have achieved high preformance refered to classifcation reports which indicates high accuracy  
-however, after tunning the basedline for both models achieved less accuracy indicates worse preformance as the image above shows actual and stragey returns after tunning have slightly worse
-than the actual and strategy returns before the tunning on other image 
-
-
----
-
-## Submission
-
-* Use the started code provided to create the machine learning trading bot and host the notebook and the required files.
-
-* Include a `README.md` file with your conclusions as requested.
-
-* Submit the link to your GitHub project to Bootcamp Spot.
-
----
-
-© 2022 edX Boot Camps LLC. Confidential and Proprietary. All Rights Reserved.
+[All original notebook charts](Images/)
